@@ -1,6 +1,35 @@
+"use client";
 import Image from "next/image";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
+import {
+  useCreateTodo,
+  useDeleteTodo,
+  useTodoList,
+  useUpdateTodo,
+} from "@/features/todolist/hooks/useTodos";
+import type { Todo } from "@/features/todolist/schema/todo";
+import { useState } from "react";
+import { useUiStore } from "@/state/stores/uiStore";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
 export default function Home() {
+  const [title, setTitle] = useState("");
+  const { data: todos } = useTodoList();
+  const create = useCreateTodo();
+  const update = useUpdateTodo();
+  const remove = useDeleteTodo();
+  const isSidebarOpen = useUiStore((state) => state.isSidebarOpen);
+  const toggleSidebar = useUiStore((state) => state.toggleSidebar);
+  const setSidebarOpen = useUiStore((state) => state.setSidebarOpen);
   return (
     <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
@@ -12,18 +41,69 @@ export default function Home() {
           height={38}
           priority
         />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+        <div className="flex flex-col gap-4 w-full max-w-xl">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold">Wallet</h2>
+            <ConnectButton />
+          </div>
+
+          <div className="flex gap-2 items-center">
+            <Button variant="outline" onClick={toggleSidebar}>
+              {isSidebarOpen ? "Close" : "Open"} Sidebar
+            </Button>
+            <Input
+              placeholder="Add todo"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <Button
+              onClick={() =>
+                title &&
+                create.mutate({ title }, { onSuccess: () => setTitle("") })
+              }
+            >
+              Add
+            </Button>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Todos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="flex flex-col gap-2">
+                {todos?.map((t: Todo) => (
+                  <li key={t.id} className="flex items-center gap-2">
+                    <Checkbox
+                      checked={t.completed}
+                      onCheckedChange={() =>
+                        update.mutate({ id: t.id, completed: !t.completed })
+                      }
+                    />
+                    <span className="flex-1">{t.title}</span>
+                    <Button
+                      variant="destructive"
+                      onClick={() => remove.mutate(t.id)}
+                    >
+                      Delete
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Sheet open={isSidebarOpen} onOpenChange={setSidebarOpen}>
+          <SheetContent side="left">
+            <SheetHeader>
+              <SheetTitle>Sidebar</SheetTitle>
+            </SheetHeader>
+            <div className="mt-4 text-sm text-muted-foreground">
+              Example sidebar content
+            </div>
+          </SheetContent>
+        </Sheet>
 
         <div className="flex gap-4 items-center flex-col sm:flex-row">
           <a
