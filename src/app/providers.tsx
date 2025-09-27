@@ -5,8 +5,8 @@ import { ReactNode } from "react";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <Web3Provider>
-      <QueryProvider>{children}</QueryProvider>
-    </Web3Provider>
+    <QueryProvider>
+      <Web3Provider>{children}</Web3Provider>
+    </QueryProvider>
   );
 }

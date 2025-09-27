@@ -1,4 +1,3 @@
-import { http } from "@/src/lib/http/client";
 import { z } from "zod";
 import {
   CreateTodoInputSchema,
@@ -8,6 +7,7 @@ import {
   type Todo,
   type UpdateTodoInput,
 } from "../schema/todo";
+import { http } from "@/lib/http/client";
 
 const TodoListResponseSchema = z.object({
   items: z.array(TodoSchema),
